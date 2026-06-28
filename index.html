@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Kendari Light Map</title>
+    <style>
+        /* Reset CSS dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            height: 100vh;
+            width: 100vw;
+            background-color: #0d1117;
+            overflow: hidden;
+        }
+
+        /* Container utama memenuhi layar desktop */
+        .main-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+        }
+
+        /* --- Panel Kiri (Peta Malam Digital) --- */
+        .left-panel {
+            flex: 1.3;
+            /* Menggunakan gradasi warna malam sebagai pengganti gambar yang error */
+            background: radial-gradient(circle at 70% 30%, #1a2638 0%, #080f1a 70%, #040811 100%);
+            position: relative;
+            border-right: 1px solid #1f2937;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+        }
+
+        /* Efek Ornamen Grid Peta Abstrak */
+        .left-panel::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        /* Teks Judul Peta */
+        .map-title {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            z-index: 2;
+            opacity: 0.8;
+        }
+
+        /* Simulasi Pin Peta dan Label Lokasi */
+        .map-mockup {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            z-index: 1;
+        }
+
+        .pin {
+            position: absolute;
+            color: #00d8ff;
+            font-size: 11px;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(0,216,255,0.6);
+            background: rgba(4, 8, 17, 0.6);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(0,216,255,0.3);
+        }
+
+        /* Posisi titik-titik lokasi penting Kendari */
+        .pin.kota-lama { top: 25%; left: 65%; }
+        .pin.jembatan { top: 45%; left: 50%; color: #ff9f43; border-color: rgba(255,159,67,0.3); text-shadow: 0 0 8px rgba(255,159,67,0.6); }
+        .pin.tugu-religi { top: 60%; left: 25%; color: #f53b57; border-color: rgba(245,59,87,0.3); text-shadow: 0 0 8px rgba(245,59,87,0.6); }
+        .pin.walikota { top: 75%; left: 45%; }
+        .pin.walirofa { top: 78%; left: 68%; }
+
+        /* --- Panel Kanan (Form Login) --- */
+        .right-panel {
+            flex: 1;
+            background-color: #0b0e14;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 360px;
+        }
+
+        /* Branding / Logo */
+        .brand-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .brand-icon {
+            font-size: 42px;
+            margin-bottom: 10px;
+            display: inline-block;
+            filter: drop-shadow(0 0 12px rgba(0, 216, 255, 0.6));
+        }
+
+        .brand-title {
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #9ca3af;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #00d8ff;
+            box-shadow: 0 0 0 3px rgba(0, 216, 255, 0.15);
+        }
+
+        .icon-left {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #484f58;
+            font-size: 14px;
+        }
+
+        .icon-right {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #484f58;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Button */
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background-color: #00d8ff;
+            color: #0d1117;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 216, 255, 0.2);
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #00bfe2;
+            box-shadow: 0 4px 20px rgba(0, 216, 255, 0.4);
+        }
+
+        /* Link & Info Bawah */
+        .links-section {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.8;
+        }
+
+        .link-item {
+            color: #00d8ff;
+            text-decoration: none;
+        }
+
+        .link-item:hover {
+            text-decoration: underline;
+        }
+
+        .google-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #9ca3af;
+        }
+
+        /* Footer */
+        .footer-section {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 11px;
+            color: #30363d;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        
+        <!-- PANEL KIRI: Visualisasi Peta Malam -->
+        <div class="left-panel">
+            <div class="map-title">MAP: Kendari at Night</div>
+            
+            <div class="map-mockup">
+                <div class="pin kota-lama">KOTA LAMA</div>
+                <div class="pin jembatan">JEMBATAN TELUK KENDARI</div>
+                <div class="pin tugu-religi">TUGU RELIGI SULTRA</div>
+                <div class="pin walikota">KANTOR WALIKOTA</div>
+                <div class="pin walirofa">NANTOR WALIROFA</div>
+            </div>
+
+            <div style="color: #484f58; font-size: 12px; z-index: 2;">&#10148; Utara (N)</div>
+        </div>
+
+        <!-- PANEL KANAN: Form Login -->
+        <div class="right-panel">
+            <div class="login-box">
+                
+                <!-- Header Brand -->
+                <div class="brand-section">
+                    <span class="brand-icon">💡</span>
+                    <h1 class="brand-title">KENDARI</h1>
+                    <h1 class="brand-title">LIGHT MAP</h1>
+                    <p class="brand-subtitle">Navigasi & Pemetaan Pencahayaan Kota Terpadu</p>
+                </div>
+
+                <!-- Form Masuk -->
+                <form onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label class="form-label">Nama Pengguna / Email</label>
+                        <div class="input-container">
+                            <span class="icon-left">👤</span>
+                            <input type="text" class="form-input" value="petugas1@kendari.go.id" placeholder="Masukkan username/email">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Kata Sandi</label>
+                        <div class="input-container">
+                            <span class="icon-left">🔒</span>
+                            <input type="password" class="form-input" value="pemburucahaya" placeholder="Masukkan kata sandi">
+                            <span class="icon-right">👁️</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Login Ke Peta</button>
+                </form>
+
+                <!-- Menu Tambahan -->
+                <div class="links-section">
+                    <p>Belum punya akun? <a href="#" class="link-item">Hubungi Admin</a></p>
+                    <p class="google-btn">Masuk dengan <span style="color:#ffffff; font-weight:600;">Google</span></p>
+                    <p style="margin-top: 10px;">Butuh Bantuan? <a href="#" class="link-item">[Tampilkan Panduan]</a></p>
+                </div>
+
+                <!-- Footer Copyright -->
+                <div class="footer-section">
+                    <p>&copy; 2026 Kendari Smart City</p>
+                    <p>App version: 1.10</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
